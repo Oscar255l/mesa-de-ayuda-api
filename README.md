@@ -57,11 +57,78 @@ pytest -v
 - La API corre en el contenedor con un usuario sin privilegios.
 - En cada push, GitHub Actions corre las pruebas, **Bandit** (análisis del código) y **pip-audit** (vulnerabilidades conocidas en las dependencias).
 
+## Modelo de datos
+
+```mermaid
+erDiagram
+    USUARIOS ||--o{ TICKETS : "abre (solicitante)"
+    USUARIOS ||--o{ TICKETS : "atiende (técnico)"
+    TICKETS ||--o{ COMENTARIOS : tiene
+    TICKETS ||--o{ HISTORIAL : registra
+    USUARIOS ||--o{ COMENTARIOS : escribe
+    USUARIOS ||--o{ HISTORIAL : "hace el cambio"
+
+    USUARIOS {
+        int id PK
+        string nombre
+        string correo UK
+        string hash_contrasena
+        enum rol "solicitante, tecnico, admin"
+        bool activo
+        datetime creado_en
+    }
+    TICKETS {
+        int id PK
+        string titulo
+        text descripcion
+        enum categoria "hardware, software, red, accesos"
+        enum prioridad "baja, media, alta"
+        enum estado "abierto, en_progreso, resuelto, cerrado"
+        int solicitante_id FK
+        int tecnico_id FK
+        datetime creado_en
+        datetime actualizado_en
+        datetime cerrado_en
+    }
+    COMENTARIOS {
+        int id PK
+        int ticket_id FK
+        int autor_id FK
+        text texto
+        datetime creado_en
+    }
+    HISTORIAL {
+        int id PK
+        int ticket_id FK
+        int usuario_id FK
+        string accion
+        string valor_anterior
+        string valor_nuevo
+        datetime fecha
+    }
+```
+
 ## Capturas
-_Próximamente: capturas de la documentación automática en `docs/capturas`._
+
+**Documentación automática (Swagger) con todos los endpoints**
+![Endpoints en /docs](docs/capturas/01-endpoints.png)
+
+**Login con el botón Authorize**
+![Login con Authorize](docs/capturas/02-login.png)
+
+**Historial de un ticket: quién cambió qué y cuándo**
+![Historial de un ticket](docs/capturas/03-historial.png)
+
+**GitHub Actions en verde: pruebas, Bandit y pip-audit**
+![CI en verde](docs/capturas/04-ci.png)
 
 ## Lo que aprendí
-- _Escríbelo tú, Oscar: qué te costó, qué resolviste y qué harías distinto._
+- **Fijar versiones no basta si solo fija la de uno.** En mi equipo las pruebas pasaban pero cuando en GitHub en la pestaña de actions fallaron las 23, FastAPI instaló una versión nueva de OpenTelemetry que era la 1.46.0 y era incompatible. Lo encontré leyendo el error y con ayuda de IA, lo reproduje en un entorno limpio y lo resolví fijando la versión que funciona. Por eso la CI vale la pena ya que detectó el problema antes de que llegara a un servidor.
+- **Los permisos van en el servidor y no en la interfaz.** Cada endpoint revisa el rol del token, un solicitante no ve tickets ajenos aunque cambie el número en la URL y tambien un técnico no puede tomar el ticket de otro técnico.
+- **Las contraseñas no se guardan, se guarda su hash.** Usé Argon2 que hoy es recomendado por OWASP y FastAPI. Además el login responde y tarda lo mismo si el correo no existe lo cual es util para no revelar qué cuentas están registradas.
+- **Una bitácora hace confiable el sistema.** Cada cambio de estado, prioridad o técnico queda con quién, cuándo y de qué valor a cuál, igual que en una mesa de ayuda real.
+- **Las pruebas necesitan su propia base de datos.** Usé una base aparte y cada prueba se deshace al terminar, así no dependen entre sí ni tocan mis datos.
+- **Detalles de Windows y Docker:** el puerto 5432 ya lo usaba mi PostgreSQL local por lo que el de Docker va en el 5433. También aprendí sobre los finales de línea LF y CRLF y a fijarlos con `.gitattributes`.
 
 ## Licencia
 MIT

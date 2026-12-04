@@ -7,7 +7,7 @@ from app.routers import auth, reportes, tickets, usuarios
 app = FastAPI(
     title="Mesa de ayuda API",
     description="API REST para registrar y atender tickets de soporte técnico.",
-    version="0.2.0",
+    version="1.0.0",
 )
 
 app.include_router(auth.router)
