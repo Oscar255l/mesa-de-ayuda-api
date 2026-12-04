@@ -1,0 +1,59 @@
+# Se ejecuta en cada push y en cada pull request:
+#   1. pruebas: levanta PostgreSQL, aplica las migraciones y corre pytest
+#   2. seguridad: Bandit (código) y pip-audit (dependencias con vulnerabilidades conocidas)
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: mesa
+          POSTGRES_PASSWORD: mesa_ci
+          POSTGRES_DB: mesa_de_ayuda
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mesa"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Valores solo para CI: esta base de datos se borra al terminar
+      DATABASE_URL: postgresql+psycopg://mesa:mesa_ci@localhost:5432/mesa_de_ayuda
+      SECRET_KEY: clave-solo-para-ci-no-se-usa-en-ningun-otro-lado-0123456789
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Aplicar migraciones
+        run: alembic upgrade head
+      - name: Correr pruebas
+        run: pytest -v
+
+  seguridad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Instalar herramientas
+        run: pip install bandit==1.9.4 pip-audit==2.10.1
+      - name: Bandit (análisis del código)
+        run: bandit -r app
+      - name: pip-audit (vulnerabilidades en dependencias)
+        run: pip-audit -r requirements.txt
