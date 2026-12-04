@@ -6,6 +6,11 @@ pydantic-settings==2.16.4
 pyjwt==2.15.1
 pwdlib[argon2]==0.4.2
 
+# FastAPI trae OpenTelemetry como dependencia, sin versión fija. La 1.46.0
+# (diciembre 2026) rompe la telemetría de FastAPI 0.165.1: se fija la última que funciona.
+opentelemetry-api==1.45.3
+opentelemetry-sdk==1.45.3
+
 # Pruebas
 pytest==9.2.0
 httpx==0.29.0
