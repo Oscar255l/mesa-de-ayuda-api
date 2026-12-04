@@ -2,17 +2,44 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models import Categoria, Estado, Prioridad, Rol
 
 
+# ---------- Autenticación ----------
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+# ---------- Usuarios ----------
 class UsuarioResumen(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
     nombre: str
     rol: Rol
+
+
+class UsuarioCrear(BaseModel):
+    nombre: str = Field(min_length=2, max_length=100)
+    correo: EmailStr
+    contrasena: str = Field(min_length=8, max_length=128)
+    rol: Rol = Rol.solicitante
+
+
+class UsuarioLeer(UsuarioResumen):
+    correo: EmailStr
+    activo: bool
+    creado_en: datetime
+
+
+# ---------- Reportes ----------
+class ReporteResumen(BaseModel):
+    total: int
+    por_estado: dict[str, int]
+    horas_promedio_cierre: float | None
 
 
 # ---------- Tickets ----------

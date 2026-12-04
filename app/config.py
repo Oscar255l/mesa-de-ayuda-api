@@ -1,5 +1,6 @@
 """Configuración de la aplicación, leída del archivo .env."""
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,6 +9,11 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str
+
+    # Clave para firmar los tokens JWT. Larga, aleatoria y nunca en GitHub.
+    secret_key: str = Field(min_length=32)
+    algoritmo_jwt: str = "HS256"
+    minutos_token: int = 60
 
 
 settings = Settings()
