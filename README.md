@@ -123,7 +123,7 @@ erDiagram
 ![CI en verde](docs/capturas/04-ci.png)
 
 ## Lo que aprendí
-- **Fijar versiones no basta si solo fija la de uno.** En mi equipo las pruebas pasaban pero cuando en GitHub en la pestaña de actions fallaron las 23, FastAPI instaló una versión nueva de OpenTelemetry que era la 1.46.0 y era incompatible. Lo encontré leyendo el error y con ayuda de IA, lo reproduje en un entorno limpio y lo resolví fijando la versión que funciona. Por eso la CI vale la pena ya que detectó el problema antes de que llegara a un servidor.
+- **Fijar versiones no basta si solo fijas las tuyas.** En mi equipo las pruebas pasaban, pero en GitHub Actions fallaron las 23 porque se instaló una versión nueva de OpenTelemetry que era incompatible.Lo encontré leyendo el error y con ayuda de IA, lo reproduje en un entorno limpio y lo resolví fijando la versión que funciona. Por eso la CI vale la pena ya que detectó el problema antes de que llegara a un servidor.
 - **Los permisos van en el servidor y no en la interfaz.** Cada endpoint revisa el rol del token, un solicitante no ve tickets ajenos aunque cambie el número en la URL y tambien un técnico no puede tomar el ticket de otro técnico.
 - **Las contraseñas no se guardan, se guarda su hash.** Usé Argon2 que hoy es recomendado por OWASP y FastAPI. Además el login responde y tarda lo mismo si el correo no existe lo cual es util para no revelar qué cuentas están registradas.
 - **Una bitácora hace confiable el sistema.** Cada cambio de estado, prioridad o técnico queda con quién, cuándo y de qué valor a cuál, igual que en una mesa de ayuda real.
