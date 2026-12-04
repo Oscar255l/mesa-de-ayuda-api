@@ -86,3 +86,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_usuarios_correo'), table_name='usuarios')
     op.drop_table('usuarios')
     # ### end Alembic commands ###
+    # PostgreSQL guarda los Enum como tipos aparte: drop_table no los borra,
+    # y sin esto un nuevo "upgrade" fallaría con "type ... already exists".
+    for nombre in ('estado', 'prioridad', 'categoria', 'rol'):
+        sa.Enum(name=nombre).drop(op.get_bind(), checkfirst=True)
