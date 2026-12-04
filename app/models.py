@@ -72,7 +72,7 @@ class Ticket(Base):
     solicitante: Mapped[Usuario] = relationship(foreign_keys=[solicitante_id])
     tecnico: Mapped[Usuario | None] = relationship(foreign_keys=[tecnico_id])
     comentarios: Mapped[list["Comentario"]] = relationship(
-        back_populates="ticket", order_by="Comentario.creado_en"
+        back_populates="ticket", order_by=lambda: (Comentario.creado_en, Comentario.id)
     )
 
 

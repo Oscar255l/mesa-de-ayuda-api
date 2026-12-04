@@ -73,7 +73,8 @@ def listar_tickets(
     limite: int = Query(20, ge=1, le=100),
     desplazamiento: int = Query(0, ge=0),
 ):
-    consulta = select(Ticket).order_by(Ticket.creado_en.desc())
+    # El id desempata cuando dos tickets se crean en el mismo instante
+    consulta = select(Ticket).order_by(Ticket.creado_en.desc(), Ticket.id.desc())
     if usuario.rol == Rol.solicitante:
         consulta = consulta.where(Ticket.solicitante_id == usuario.id)
     if estado:
@@ -140,5 +141,5 @@ def comentar(ticket_id: int, datos: ComentarioCrear, db: DbSesion, usuario: Usua
 @router.get("/{ticket_id}/historial", response_model=list[HistorialLeer])
 def ver_historial(ticket_id: int, db: DbSesion, usuario: UsuarioActual):
     _obtener_ticket(db, ticket_id, usuario)
-    consulta = select(Historial).where(Historial.ticket_id == ticket_id).order_by(Historial.fecha)
+    consulta = select(Historial).where(Historial.ticket_id == ticket_id).order_by(Historial.fecha, Historial.id)
     return db.scalars(consulta).all()
