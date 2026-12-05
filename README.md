@@ -4,6 +4,8 @@
 
 API REST para registrar y atender tickets de soporte técnico, con roles, permisos y bitácora de cambios.
 
+**Interfaz web:** la página en React que usa esta API está en [mesa-de-ayuda-web](https://github.com/Oscar255l/mesa-de-ayuda-web).
+
 ## Tecnologías
 Python 3.13 · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Docker Compose · pytest · GitHub Actions
 
@@ -19,11 +21,17 @@ Python 3.13 · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16 · Docker Com
 - Reporte de tickets por estado y tiempo promedio de cierre.
 
 ## Cómo ejecutarlo
-Necesitas Docker Desktop.
+Necesitas Docker Desktop. El `docker-compose.yml` también levanta la web, así que clona los dos repositorios en la misma carpeta:
+
+```
+git clone https://github.com/Oscar255l/mesa-de-ayuda-api.git
+git clone https://github.com/Oscar255l/mesa-de-ayuda-web.git
+cd mesa-de-ayuda-api
+```
 
 1. Copia `.env.example` a `.env` y cambia las contraseñas y la `SECRET_KEY`.
-2. `docker compose up --build`
-3. Abre http://localhost:8000/docs
+2. `docker compose up --build` (si solo quieres la API, sin la web: `docker compose up --build db api`)
+3. Abre http://localhost:8000/docs para la API y http://localhost:8080 para la web.
 4. (Opcional) Crea usuarios de demostración:
    `docker compose exec api python -m scripts.datos_demo`
 
