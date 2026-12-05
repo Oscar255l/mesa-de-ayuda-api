@@ -15,5 +15,9 @@ class Settings(BaseSettings):
     algoritmo_jwt: str = "HS256"
     minutos_token: int = 60
 
+    # Páginas web que pueden llamar a la API desde el navegador (CORS).
+    # Por defecto, la web de React en desarrollo (Vite usa el puerto 5173).
+    origenes_cors: list[str] = ["http://localhost:5173"]
+
 
 settings = Settings()

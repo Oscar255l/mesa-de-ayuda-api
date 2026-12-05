@@ -65,3 +65,20 @@ def test_solo_admin_crea_usuarios(client, login):
     nuevo = {"nombre": "Intruso", "correo": "x@prueba.com", "contrasena": "Segura123!", "rol": "admin"}
     assert client.post("/usuarios", json=nuevo, headers=login("ana")).status_code == 403
     assert client.post("/usuarios", json=nuevo, headers=login("tomas")).status_code == 403
+
+
+def test_cors_permite_la_web_de_react(client):
+    respuesta = client.options(
+        "/auth/login",
+        headers={"Origin": "http://localhost:5173", "Access-Control-Request-Method": "POST"},
+    )
+    assert respuesta.status_code == 200
+    assert respuesta.headers["access-control-allow-origin"] == "http://localhost:5173"
+
+
+def test_cors_rechaza_otros_sitios(client):
+    respuesta = client.options(
+        "/auth/login",
+        headers={"Origin": "https://sitio-malicioso.com", "Access-Control-Request-Method": "POST"},
+    )
+    assert "access-control-allow-origin" not in respuesta.headers
