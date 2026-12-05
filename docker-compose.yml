@@ -29,8 +29,20 @@ services:
       # Dentro de Docker la API llega a la base por el nombre "db" y el puerto interno 5432
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       SECRET_KEY: ${SECRET_KEY}
+      # La web en Docker (8080) y la web en desarrollo con npm run dev (5173)
+      ORIGENES_CORS: '["http://localhost:8080", "http://localhost:5173"]'
     ports:
       - "8000:8000"
+
+  web:
+    # El repo de la web debe estar en la misma carpeta que este (source\repos)
+    build: ../mesa-de-ayuda-web
+    container_name: mesa-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
 
 volumes:
   datos_postgres:
